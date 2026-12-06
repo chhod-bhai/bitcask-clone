@@ -32,6 +32,10 @@ func NewTombstone(timestamp uint32, key string) LogEntry {
 	return NewLogEntry(timestamp, key, "")
 }
 
+func IsTombstone(le LogEntry) bool {
+	return len(le.Key) > 0 && le.Value == ""
+}
+
 func (le *LogEntry) Encode() []byte {
 	// buffer length: CRC(4) + TS(4) + KeyLenVar(4) + ValLenVar(4) + keyLen + valLen
 	keyLen := uint32(len(le.Key))
@@ -61,8 +65,7 @@ func (le *LogEntry) Encode() []byte {
 
 func DecodeLogEntry(buf []byte) (le LogEntry, err error) {
 
-	headerLength := CRCSize + TimestampSize + KeyLenSize + ValLenSize
-	if len(buf) < int(headerLength) {
+	if len(buf) < int(HeaderSize) {
 		return le, fmt.Errorf("Invalid data, header bytes insufficient")
 	}
 
@@ -98,7 +101,7 @@ func DecodeLogEntry(buf []byte) (le LogEntry, err error) {
 	}
 	offset += int(ValLenSize)
 
-	totalExpectedBufSize := headerLength + keyLen + valLen
+	totalExpectedBufSize := HeaderSize + keyLen + valLen
 	if len(buf) < int(totalExpectedBufSize) {
 		return le, fmt.Errorf("Invalid data, buffer data incorrect or partially read")
 	}
