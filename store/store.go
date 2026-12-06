@@ -41,10 +41,7 @@ func Open(storePath string) Store {
 	}
 	storeInstance.activeFileID = activeFileId
 	storeInstance.files[activeFileId] = file
-	// fileInfo, _ := file.Stat()
-	// storeInstance.writeOffset = fileInfo.Size()
 	storeInstance.storePath = storePath
-	// populate keyDir using the store files here
 	return &storeInstance
 }
 

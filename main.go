@@ -14,6 +14,8 @@ func main() {
 	bitcaskCloneStore := store.Open(storePath)
 	defer bitcaskCloneStore.Close()
 
+	bitcaskCloneStore.RebuildIndex()
+
 	bitcaskCloneStore.Put("hello", "world")
 	fmt.Println(bitcaskCloneStore.Get("hello"))
 	bitcaskCloneStore.Put("hello", "metal")
